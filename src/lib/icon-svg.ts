@@ -14,10 +14,16 @@ type IconNode = Array<[string, Record<string, string | number>]>;
 
 /**
  * lucide 图标组件。它是 React 的 forwardRef 对象，其 render 会把图形数据透传给内部元素 ——
- * 这是当前版本取出原始数据的唯一途径，故判据里一并要求 render 可调用。
+ * 这是取出原始数据的唯一途径，故判据里一并要求 render 可调用。
+ *
+ * v1 起图形数据从 `props.iconNode`（裸数组）改藏进 `props.icon.node`
+ * （`props.icon` 是 `{ name, size, node }` 结构），故类型取 `icon.node`。
  */
 interface LucideIconComponent {
-  readonly render: (props: unknown, ref: unknown) => { props?: { iconNode?: unknown } };
+  readonly render: (
+    props: unknown,
+    ref: unknown,
+  ) => { props?: { icon?: { node?: unknown } } };
 }
 
 /**
@@ -58,7 +64,7 @@ function pickExport(key: string): unknown {
 function getIconNode(icon: LucideIconComponent): IconNode | null {
   try {
     const element = icon.render({}, null);
-    const node = element?.props?.iconNode;
+    const node = element?.props?.icon?.node;
     return Array.isArray(node) ? (node as IconNode) : null;
   } catch {
     return null;

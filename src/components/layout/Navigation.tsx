@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, memo, useCallback } from 'react';
+import React, { useState, useEffect, memo, useCallback, useRef, useLayoutEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { subCategoryAnchorId } from '@/lib/category';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
@@ -61,6 +61,12 @@ const Navigation = memo(function Navigation({
 }: NavigationProps) {
   const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  // 折叠态悬浮面板：记录悬浮的一级分类与其图标在视口中的纵向位置
+  const [flyoutCategoryId, setFlyoutCategoryId] = useState<string | null>(null);
+  const [flyoutTop, setFlyoutTop] = useState<number | null>(null);
+  // 修正后的面板 top：面板过长向下溢出视口时，往上收到不超出底部
+  const [flyoutAdjustedTop, setFlyoutAdjustedTop] = useState<number | null>(null);
+  const flyoutPanelRef = useRef<HTMLDivElement>(null);
   const platform = usePlatform();
 
   const isCollapsed = sidebarState === 'icons';
@@ -112,6 +118,53 @@ const Navigation = memo(function Navigation({
     },
     [onNavChange],
   );
+
+  // 折叠态悬浮：记录要弹出面板的分类，及图标在视口中的纵向位置（面板用 fixed 定位）
+  const flyoutCloseTimer = useRef<number | null>(null);
+
+  const handleFlyoutEnter = useCallback((category: Category, element: HTMLElement) => {
+    if (category.subCategories.length === 0) return;
+    if (flyoutCloseTimer.current !== null) {
+      window.clearTimeout(flyoutCloseTimer.current);
+      flyoutCloseTimer.current = null;
+    }
+    setFlyoutCategoryId(category.id);
+    setFlyoutTop(element.getBoundingClientRect().top);
+  }, []);
+
+  // 延迟关闭：给鼠标跨过「图标 ↔ 面板」间隙留时间；面板 onMouseEnter 会取消本次延迟
+  const handleFlyoutLeave = useCallback(() => {
+    if (flyoutCloseTimer.current !== null) {
+      window.clearTimeout(flyoutCloseTimer.current);
+    }
+    flyoutCloseTimer.current = window.setTimeout(() => {
+      setFlyoutCategoryId(null);
+      setFlyoutTop(null);
+      setFlyoutAdjustedTop(null);
+    }, 120);
+  }, []);
+
+  const handleFlyoutKeepOpen = useCallback(() => {
+    if (flyoutCloseTimer.current !== null) {
+      window.clearTimeout(flyoutCloseTimer.current);
+      flyoutCloseTimer.current = null;
+    }
+  }, []);
+
+  // 面板定位修正：底部溢出视口时往上收，保证最后一项不被裁掉。
+  // 面板内容随分类不同而变，须在渲染后量实际高度再定 top。
+  useLayoutEffect(() => {
+    const panel = flyoutPanelRef.current;
+    if (!panel || flyoutTop === null) return;
+
+    const BOTTOM_MARGIN = 12;
+    const overflow = flyoutTop + panel.offsetHeight - (window.innerHeight - BOTTOM_MARGIN);
+    setFlyoutAdjustedTop(overflow > 0 ? flyoutTop - overflow : flyoutTop);
+  }, [flyoutTop, flyoutCategoryId]);
+
+  const flyoutCategory = flyoutCategoryId
+    ? categories.find((c) => c.id === flyoutCategoryId) ?? null
+    : null;
 
   return (
     <>
@@ -248,7 +301,11 @@ const Navigation = memo(function Navigation({
                   (selectedCategoryId && activeCategory.startsWith(`${category.id}-`));
 
                 return (
-                  <li key={category.id}>
+                  <li
+                    key={category.id}
+                    onMouseEnter={(e) => handleFlyoutEnter(category, e.currentTarget)}
+                    onMouseLeave={handleFlyoutLeave}
+                  >
                     <button
                       onClick={() => handleCategoryClick(category)}
                       title={category.name}
@@ -392,6 +449,53 @@ const Navigation = memo(function Navigation({
           </>
         )}
       </nav>
+
+      {/* 折叠态悬浮面板：fixed 定位在窄栏右侧，不受侧栏 overflow 裁切 */}
+      {isCollapsed && flyoutCategory && flyoutTop !== null && (
+        <div
+          ref={flyoutPanelRef}
+          className="fixed z-40 w-52 max-h-[70vh] overflow-y-auto overflow-x-hidden rounded-xl glass-surface border border-border/50 p-1.5 shadow-lg"
+          style={{ left: '88px', top: flyoutAdjustedTop ?? flyoutTop }}
+          onMouseEnter={handleFlyoutKeepOpen}
+          onMouseLeave={handleFlyoutLeave}
+        >
+          <button
+            onClick={() => {
+              handleCategoryClick(flyoutCategory);
+              handleFlyoutLeave();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-nav text-sm font-medium text-foreground hover:bg-accent transition-colors"
+          >
+            <CategoryIcon icon={flyoutCategory.icon} className="w-4 h-4 shrink-0" />
+            <span className="truncate">{flyoutCategory.name}</span>
+          </button>
+          <ul className="mt-1 space-y-0.5">
+            {flyoutCategory.subCategories.map((subCategory) => {
+              const isActive =
+                activeSubCategoryId ===
+                subCategoryAnchorId(flyoutCategory.id, subCategory.id);
+              return (
+                <li key={subCategory.id}>
+                  <button
+                    onClick={() => {
+                      handleSubCategoryClick(flyoutCategory, subCategory);
+                      handleFlyoutLeave();
+                    }}
+                    className={cn(
+                      'w-full text-left px-3 py-1.5 rounded-nav text-sm transition-colors',
+                      isActive
+                        ? 'text-foreground font-medium bg-primary/10'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+                    )}
+                  >
+                    {subCategory.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </>
   );
 });

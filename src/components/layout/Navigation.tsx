@@ -210,7 +210,8 @@ const Navigation = memo(function Navigation({
       <nav
         className={cn(
           // overflow-x-hidden：折叠动画期间展开态内容宽于容器，靠裁切而不是重排
-          'hidden md:block fixed left-3 top-3 bottom-3 p-2 overflow-y-auto overflow-x-hidden rounded-2xl glass-surface z-20 transition-[width] duration-200',
+          // 纵向改为 flex 布局：头部区固定，分类列表（flex-1）单独滚动，不再连标题一起滚
+          'hidden md:flex flex-col fixed left-3 top-3 bottom-3 p-2 overflow-x-hidden rounded-2xl glass-surface z-20 transition-[width] duration-200',
           isCollapsed ? 'w-[64px]' : 'w-[280px]',
         )}
       >
@@ -239,7 +240,7 @@ const Navigation = memo(function Navigation({
               {/* 折叠态侧栏只有 64px 宽，菜单向右展开才不会溢出屏幕 */}
               {config.SHOW_THEME_SWITCHER !== 'false' && <ThemeSwitcher align="left" />}
             </div>
-            <ul className="space-y-1">
+            <ul className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden space-y-1">
               {categories.map((category) => {
                 const activeCategory = activeSubCategoryId || '';
                 const isCategoryActive =
@@ -312,7 +313,7 @@ const Navigation = memo(function Navigation({
                 </button>
               )}
             </div>
-            <ul className={cn('space-y-1 pb-2', EXPANDED_CONTENT)}>
+            <ul className={cn('flex-1 min-h-0 overflow-y-auto overflow-x-hidden space-y-1 pb-2', EXPANDED_CONTENT)}>
               {categories.map((category) => {
                 const activeCategory = activeSubCategoryId || '';
                 const isCategoryActive =

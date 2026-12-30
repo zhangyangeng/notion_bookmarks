@@ -26,11 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
         (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'),
     ),
     title: {
-      default: config.SITE_TITLE || 'Ezho导航',
-      template: `%s | ${config.SITE_TITLE || 'Ezho工具箱'}`,
+      default: config.SITE_TITLE || '个人导航站',
+      template: `%s | ${config.SITE_TITLE || '个人导航站'}`,
     },
-    description: config.SITE_DESCRIPTION || 'Ezho工具箱，超级个体需要知道的各种好用工具',
-    keywords: config.SITE_KEYWORDS?.split(',') || ['AI导航', '超级个体', '工具箱'],
+    description: config.SITE_DESCRIPTION || '基于 Notion 的个人网址收藏与分享站',
+    keywords: config.SITE_KEYWORDS?.split(',') || ['网址导航', '书签收藏', '个人导航', 'Notion'],
     icons: {
       icon: '/favicon.ico',
     },

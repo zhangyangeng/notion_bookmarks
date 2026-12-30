@@ -9,7 +9,8 @@
     "lint": "next lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test -r ts-node/register src/lib/*.test.cts"
+    "test": "node --test -r ts-node/register src/lib/*.test.cts",
+    "changelog": "npx --yes git-cliff@2.14.2 --config cliff.toml --output CHANGELOG.md ab2ccf3.."
   },
   "dependencies": {
     "@notionhq/client": "^2.3.0",

@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 计算提交范围
+        id: range
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          # 忽略旧仓库遗留的 v1.0.0；还没有己方标签时从重构基线 ab2ccf3 起算
+          prev="$(git describe --tags --abbrev=0 --exclude 'v1.0.0' --exclude "${tag}" HEAD^ 2>/dev/null || true)"
+          [ -z "${prev}" ] && prev="ab2ccf3"
+          echo "range=${prev}..HEAD" >> "${GITHUB_OUTPUT}"
+
+      - name: 生成 Release 说明
+        uses: orhun/git-cliff-action@v4
+        with:
+          version: v2.14.2
+          config: cliff.toml
+          args: --tag ${{ github.ref_name }} --strip header ${{ steps.range.outputs.range }}
+        env:
+          OUTPUT: release-notes.md
+
+      - name: 发布 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md

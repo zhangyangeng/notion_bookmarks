@@ -1,7 +1,6 @@
 # git-cliff 配置：按 Conventional Commits 从提交信息生成更新日志
-# 本地生成/更新 CHANGELOG.md：pnpm changelog
 # 发布：推送 v* 标签后由 .github/workflows/release.yml 生成 Release 说明
-# 注：CHANGELOG.md 从重构基线 ab2ccf3 起生成，更早的提交属于上游旧版本，不列入
+# 注：Release 说明从重构基线 ab2ccf3 起生成，更早的提交属于上游旧版本，不列入
 
 [changelog]
 header = """

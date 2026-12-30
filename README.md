@@ -2,7 +2,7 @@
 
 基于 Notion 的个人网址收藏与分享站：用 Notion 当内容后台，公开只展示已发布的条目，支持分类浏览、搜索、合集分享页与链接详情。
 
-[在线访问](https://nav.wrysmile.cn) · [更新日志](./CHANGELOG.md)
+[在线访问](https://nav.wrysmile.cn) · [更新日志](https://github.com/zhangyangeng/notion_bookmarks/releases)
 
 ![Wrysmile Nav 预览：桌面端亮色与暗色、移动端](./docs/assets/readme/overview.webp)
 
@@ -66,12 +66,10 @@ Notion 侧的数据结构（链接库、分类配置、合集库、网站配置�
 | `pnpm lint` | ESLint 检查 |
 | `pnpm test` | 单元测试（`node --test`） |
 | `pnpm format` / `pnpm format:check` | Prettier 格式化 / 检查 |
-| `pnpm changelog` | 按提交信息生成或更新 `CHANGELOG.md` |
 
 ## 更新日志
 
-`CHANGELOG.md` 由提交信息（Conventional Commits）经 git-cliff 自动生成，配置见 [`cliff.toml`](./cliff.toml)。
-推送 `v*` 标签时，[Release 工作流](./.github/workflows/release.yml) 会按同样规则生成说明并发布 GitHub Release。
+推送 `v*` 标签时，[Release 工作流](./.github/workflows/release.yml) 会按提交信息（Conventional Commits）经 git-cliff 生成说明并发布到 [GitHub Releases](https://github.com/zhangyangeng/notion_bookmarks/releases)，规则见 [`cliff.toml`](./cliff.toml)。
 
 ## 文档
 
